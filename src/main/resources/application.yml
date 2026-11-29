@@ -7,7 +7,7 @@ server:
     include-binding-errors: never
 spring:
   profiles:
-    active: local
+    active: ${SPRING_PROFILES_ACTIVE:prod}
   application:
     name: gateway-service
   main:
