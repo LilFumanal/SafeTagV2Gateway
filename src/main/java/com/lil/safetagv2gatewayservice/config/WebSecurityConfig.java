@@ -10,11 +10,7 @@ import org.springframework.security.oauth2.server.resource.authentication.Reacti
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtGrantedAuthoritiesConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.reactive.CorsConfigurationSource;
-import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
-
-import java.util.List;
+import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
 
 @Slf4j
 @Configuration
@@ -24,7 +20,6 @@ public class WebSecurityConfig {
     @Bean
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
         return http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 // Requests use bearer JWTs; browser-cookie CSRF checks belong to the frontend BFF.
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
@@ -32,6 +27,7 @@ public class WebSecurityConfig {
                         .pathMatchers(HttpMethod.POST, "/api/v1/users/register").permitAll()
                         .pathMatchers(HttpMethod.GET, "/api/v1/rpps/**").permitAll()
                         .pathMatchers(HttpMethod.GET, "/api/v1/reviews/references/**").permitAll()
+                        .pathMatchers(HttpMethod.GET, "/api/v1/reviews/public/**").permitAll()
                         .pathMatchers("/api/v1/geocoding/**").denyAll()
                         .pathMatchers(HttpMethod.POST, "/api/v1/rpps/import").hasRole("ADMIN")
                         .pathMatchers(HttpMethod.POST, "/api/v1/rpps/**").denyAll()
@@ -44,20 +40,6 @@ public class WebSecurityConfig {
                                 .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
                 )
                 .build();
-    }
-
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:3000"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-User-Id"));
-        configuration.setAllowCredentials(false);
-        configuration.setMaxAge(3600L);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
-        return source;
     }
 
     @Bean
