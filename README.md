@@ -15,9 +15,13 @@ Pour fonctionner, la Gateway nécessite une configuration commune avec le `user-
 # Application
 server.port=8080
 
-# JWT Secret (doit être STRICTEMENT identique à celui du user-service, encodé en Base64)
-jwt.secret=TA_CLE_SECRETE_BASE_64
+# Profil: la configuration par défaut est prod; utiliser local explicitement pour le développement
+SPRING_PROFILES_ACTIVE=local
+
+# JWT secret Base64 (même valeur que user-service; nécessaire dans les deux profils)
+JWT_SECRET=<secret-base64>
 ```
+En production, définir `SPRING_PROFILES_ACTIVE=prod` et fournir un `JWT_SECRET` fort, partagé avec `user-service`. Sans ces variables, l'application échoue au démarrage plutôt que d'utiliser la clé de développement.
 
 ## 🛣️ Routage des Services (via `GatewayConfig.java`)
 

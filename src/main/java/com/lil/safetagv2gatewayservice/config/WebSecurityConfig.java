@@ -18,9 +18,11 @@ public class WebSecurityConfig {
     @Bean
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
         return http
+                // Requests use bearer JWTs; browser-cookie CSRF checks belong to the frontend BFF.
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers("/api/v1/auth/**").permitAll()
+                        .pathMatchers(HttpMethod.POST, "/api/v1/users/register").permitAll()
                         .pathMatchers(HttpMethod.GET, "/api/v1/rpps/**").permitAll()
                         .pathMatchers(HttpMethod.GET, "/api/v1/reviews/references/**").permitAll()
                         .pathMatchers("/api/v1/geocoding/**").denyAll()

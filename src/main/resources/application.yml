@@ -1,15 +1,18 @@
 server:
   port: 8085
   max-http-header-size: 256KB
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
 spring:
   profiles:
-    active: local
+    active: ${SPRING_PROFILES_ACTIVE:prod}
   application:
     name: gateway-service
   main:
     allow-bean-definition-overriding: true
 
-# Optionnel : logs pour voir le routage en action
 logging:
   level:
-    org.springframework.cloud.gateway: TRACE
+    org.springframework.cloud.gateway: INFO
