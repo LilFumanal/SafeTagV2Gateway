@@ -7,6 +7,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtGrantedAuthoritiesConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
 
@@ -26,6 +28,7 @@ public class WebSecurityConfig {
                         .pathMatchers(HttpMethod.GET, "/api/v1/rpps/**").permitAll()
                         .pathMatchers(HttpMethod.GET, "/api/v1/reviews/references/**").permitAll()
                         .pathMatchers("/api/v1/geocoding/**").denyAll()
+                        .pathMatchers(HttpMethod.POST, "/api/v1/rpps/import").hasRole("ADMIN")
                         .pathMatchers(HttpMethod.POST, "/api/v1/rpps/**").denyAll()
                         .pathMatchers(HttpMethod.PUT, "/api/v1/rpps/**").denyAll()
                         .pathMatchers(HttpMethod.DELETE, "/api/v1/rpps/**").denyAll()
@@ -33,8 +36,21 @@ public class WebSecurityConfig {
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(new ReactiveJwtAuthenticationConverter()))
+                                .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
                 )
                 .build();
+    }
+
+    @Bean
+    public ReactiveJwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        authoritiesConverter.setAuthoritiesClaimName("roles");
+        authoritiesConverter.setAuthorityPrefix("ROLE_");
+
+        ReactiveJwtAuthenticationConverter authenticationConverter = new ReactiveJwtAuthenticationConverter();
+        authenticationConverter.setJwtGrantedAuthoritiesConverter(
+                        new ReactiveJwtGrantedAuthoritiesConverterAdapter(authoritiesConverter)
+        );
+        return authenticationConverter;
     }
 }
